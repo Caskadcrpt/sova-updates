@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOVA — Приватный P2P-мессенджер нового поколения</title>
+  <style>
+    :root { --bg: #0b0b12; --card: #13131f; --accent: #6c5ce7; --accent2: #00b894; --text: #f1f2f6; --muted: #9aa0b2; --border: rgba(255,255,255,0.08); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+    .glow { position: fixed; top: -180px; left: 50%; transform: translateX(-50%); width: 780px; height: 420px; background: radial-gradient(circle, rgba(108,92,231,0.24), transparent 70%); pointer-events: none; z-index: 0; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; border-bottom: 1px solid var(--border); }
+    .logo { font-size: 22px; font-weight: 800; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; }
+    .logo-badge { background: linear-gradient(135deg, var(--accent), #a29bfe); padding: 4px 10px; border-radius: 8px; font-size: 12px; }
+    .hero { text-align: center; padding: 80px 0 60px; }
+    .hero h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 800; line-height: 1.15; margin-bottom: 20px; background: linear-gradient(135deg, #ffffff, #a29bfe); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { max-width: 640px; margin: 0 auto 34px; color: var(--muted); font-size: 17px; }
+    .cta-group { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #5f27cd); color: #fff; text-decoration: none; padding: 16px 32px; border-radius: 14px; font-weight: 700; font-size: 16px; box-shadow: 0 10px 30px rgba(108,92,231,0.4); transition: 0.2s; display: inline-flex; align-items: center; gap: 10px; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(108,92,231,0.55); }
+    .btn-sec { background: var(--card); color: var(--text); text-decoration: none; padding: 16px 26px; border-radius: 14px; font-weight: 600; font-size: 15px; border: 1px solid var(--border); transition: 0.2s; }
+    .btn-sec:hover { border-color: var(--accent); }
+    .ver-note { margin-top: 14px; font-size: 13px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; margin: 50px 0; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 26px; transition: 0.2s; }
+    .card:hover { border-color: rgba(108,92,231,0.45); transform: translateY(-3px); }
+    .card h3 { font-size: 18px; margin-bottom: 10px; color: #fff; }
+    .card p { font-size: 14.5px; color: var(--muted); }
+    .trust-box { background: linear-gradient(135deg, rgba(0,184,148,0.1), rgba(108,92,231,0.1)); border: 1px solid rgba(0,184,148,0.3); border-radius: 18px; padding: 26px; margin: 40px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    footer { text-align: center; padding: 36px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="wrap">
+    <header>
+      <div class="logo">SOVA <span class="logo-badge">P2P DESKTOP</span></div>
+      <a href="https://github.com" target="_blank" style="color:var(--muted);text-decoration:none;font-size:14px;">GitHub Releases</a>
+    </header>
+
+    <section class="hero">
+      <h1>Общение без серверов,<br>номеров и ограничений</h1>
+      <p>Автономный P2P-мессенджер для Windows с прямым шифрованием, совместным Кинозалом, передачей крупных файлов без лимитов и встроенной защитой соединения.</p>
+      <div class="cta-group">
+        <a id="dl-btn" href="https://github.com" class="btn-primary">
+          Скачать для Windows (x64)
+        </a>
+        <a href="#features" class="btn-sec">Возможности</a>
+      </div>
+      <div class="ver-note" id="ver-info">Актуальная сборка: Windows 10 / 11 · Автообновление встроено</div>
+    </section>
+
+    <section id="features" class="grid">
+      <div class="card">
+        <h3>Прямой P2P без облаков</h3>
+        <p>Никакой привязки к SIM-карте, почте или центральным базам. Сообщения, звонки и файлы идут напрямую между участниками.</p>
+      </div>
+      <div class="card">
+        <h3>Совместный Кинозал и Доска</h3>
+        <p>Смотрите видео с друзьями с полной синхронизацией паузы и перемотки, общайтесь голосом и рисуйте на общей доске.</p>
+      </div>
+      <div class="card">
+        <h3>Умная защита от скриншотов</h3>
+        <p>Запрещайте захват экрана собеседникам в личных чатах и подписчикам в ваших каналах и группах одним переключателем.</p>
+      </div>
+      <div class="card">
+        <h3>Живая атмосфера и темы</h3>
+        <p>Динамические пейзажи, меняющие рассвет, день, закат и звёздную ночь по вашим часам, ночной/дневной режимы и 16 шрифтов.</p>
+      </div>
+      <div class="card">
+        <h3>Файлы любого размера</h3>
+        <p>Отправляйте архивы и видео напрямую без сжатия качества и искусственных ограничений на размер файла.</p>
+      </div>
+      <div class="card">
+        <h3>Сетевая автономность</h3>
+        <p>Встроенная поддержка маршрутизации Tor и обхода сетевых замедлений без установки сторонних программ.</p>
+      </div>
+    </section>
+
+    <section class="trust-box">
+      <div>
+        <h3 style="margin-bottom:4px;">Проверено на VirusTotal (60/61 чисто)</h3>
+        <p style="font-size:14px;color:var(--muted);">Ведущие антивирусы подтвердили отсутствие угроз. Единственный флаг Riskware относится к сетевому драйверу WinDivert.</p>
+      </div>
+      <a href="https://github.com" target="_blank" class="btn-sec">Открыть релизы и отчёт</a>
+    </section>
+
+    <footer>SOVA Messenger · Автономная P2P-коммуникация</footer>
+  </div>
+
+  <script>
+    fetch('https://github.com')
+      .then(r => r.json())
+      .then(data => {
+        if (data && data.tag_name) {
+          document.getElementById('ver-info').textContent = `Актуальная версия: ${data.tag_name} · Windows 10 / 11 (x64)`;
+          const exe = (data.assets || []).find(a => a.name.endsWith('.exe'));
+          if (exe && exe.browser_download_url) {
+            document.getElementById('dl-btn').href = exe.browser_download_url;
+          }
+        }
+      }).catch(() => {});
+  </script>
+</body>
+</html>
