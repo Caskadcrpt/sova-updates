@@ -1,0 +1,21 @@
+{
+  "name": "SOVA Mobile",
+  "short_name": "SOVA",
+  "start_url": "./mobile.html",
+  "display": "standalone",
+  "background_color": "#0b0b12",
+  "theme_color": "#6c5ce7",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://jsdelivr.net",
+      "sizes": "72x72",
+      "type": "image/png"
+    },
+    {
+      "src": "https://jsdelivr.net",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
