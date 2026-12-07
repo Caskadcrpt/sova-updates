@@ -2,7 +2,7 @@
 
 **SOVA** — автономный десктопный мессенджер без привязки к номеру телефона, облачным серверам и телеметрии. Сообщения, звонки, совместный кинозал и передача файлов работают напрямую между участниками по защищённым P2P-каналам.
 
-* **Официальный сайт и быстрая загрузка:** [caskadcrpt.github.io/sova-updates](https://github.io)
+* **Официальный сайт и быстрая загрузка:** [caskadcrpt.github.io/sova-updates](https://caskadcrpt.github.io/sova-updates/)
 * **Последний релиз:** [Скачать SOVA-Setup-Installer.exe](https://github.com/Caskadcrpt/sova-updates/releases/download/v1.0.3/SOVA-Setup-Installer.exe)
 
 ---
@@ -18,7 +18,7 @@
 ---
 
 ### Установка
-1. Перейдите на [страницу загрузки](https://github.io) или скачайте **`SOVA-Setup-Installer.exe`** из раздела [Releases]([https://github.com](https://github.com/Caskadcrpt/sova-updates/releases)).
+1. Перейдите на [страницу загрузки]([https://github.io](https://caskadcrpt.github.io/sova-updates/) или скачайте **`SOVA-Setup-Installer.exe`** из раздела [Releases](https://github.com/Caskadcrpt/sova-updates/releases).
 2. Запустите установщик (если Windows SmartScreen покажет предупреждение о новом издателе, нажмите *«Подробнее» → «Выполнить в любом случае»*).
 3. Выберите папку или оставьте путь по умолчанию и нажмите **«Установить SOVA»**. Последующие обновления загружаются и устанавливаются автоматически внутри приложения.
 
