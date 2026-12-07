@@ -60,131 +60,118 @@
   </div>
   <script>
     const CREATOR_ID = 'SOVA-18A01AB17E1A84BD5E1B7E89';
-    const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://https://hivemq.com'];
+    const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081'];
     let profile = JSON.parse(localStorage.getItem('sova_mobile_profile') || 'null');
-    let client = null;
+    const clients = [];
+    const seenPkts = new Set();
     let activeChatId = null;
     const topicMap = {};
-    async function sha256Hex(str) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    const toHex = (u8) => Array.from(new Uint8Array(u8)).map(b => b.toString(16).padStart(2, '0')).join('');
+    const fromHex = (h) => new Uint8Array(h.match(/.{1,2}/g).map(b => parseInt(b, 16)));
+    async function sha256Buf(str) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)); }
+    async function getTopic(roomId) { return 'sova/v2/' + toHex(await sha256Buf('SOVA-TOPIC-' + roomId.trim().toUpperCase())); }
+    async function getKey(roomId) { return crypto.subtle.importKey('raw', await sha256Buf('SOVA-E2EE-ROOM-' + roomId.trim().toUpperCase()), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']); }
+    async function encryptRoom(roomId, obj) {
+      const key = await getKey(roomId), iv = crypto.getRandomValues(new Uint8Array(12));
+      const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+      return JSON.stringify({ iv: toHex(iv), data: toHex(enc) });
     }
-    async function getTopics(roomId) {
-      const h = await sha256Hex('SOVA-TOPIC-' + roomId.trim());
-      return ['sova/v2/' + h, 'sova/v1/' + h];
+    async function decryptRoom(roomId, raw) {
+      try { const p = JSON.parse(raw), dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromHex(p.iv) }, await getKey(roomId), fromHex(p.data)); return JSON.parse(new TextDecoder().decode(dec)); } catch (e) { return null; }
     }
     function saveProfile() { localStorage.setItem('sova_mobile_profile', JSON.stringify(profile)); }
     function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
     async function subRoom(roomId) {
-      if (!client || !client.connected) return;
-      const topics = await getTopics(roomId);
-      topics.forEach(t => { topicMap[t] = roomId; client.subscribe(t); });
+      const clean = roomId.trim().toUpperCase(), t = await getTopic(clean);
+      topicMap[t] = clean;
+      clients.forEach(c => { if (c.connected) c.subscribe(t); });
     }
-    async function pubRoom(roomId, payload) {
-      if (!client || !client.connected) return;
-      const topics = await getTopics(roomId);
-      const raw = JSON.stringify(payload);
-      topics.forEach(t => client.publish(t, raw));
+    async function pubRoom(roomId, payload, retain = false) {
+      const clean = roomId.trim().toUpperCase();
+      if (!payload._pktId) payload._pktId = Math.random().toString(36).slice(2) + Date.now();
+      if (!payload.ts) payload.ts = Date.now();
+      seenPkts.add(payload._pktId);
+      const t = await getTopic(clean), enc = await encryptRoom(clean, payload);
+      clients.forEach(c => { if (c.connected) c.publish(t, enc, { retain }); });
+    }
+    function pingPresence() {
+      if (!profile) return;
+      pubRoom('GLOBAL-LOBBY', { type: 'presence-ping', senderId: profile.anonId }, true);
+      profile.chats.forEach(c => { if (c.type === 'dm') pubRoom(c.id, { type: 'presence-ping', senderId: profile.anonId }, true); });
     }
     function connectMqtt() {
-      client = mqtt.connect(BROKERS[0], { clientId: 'sova-mob-' + Math.random().toString(16).slice(2, 8), clean: true, reconnectPeriod: 3000 });
-      client.on('connect', async () => {
-        document.getElementById('net-dot').classList.add('online');
-        await subRoom(profile.anonId);
-        for (const c of profile.chats) await subRoom(c.id);
-      });
-      client.on('offline', () => document.getElementById('net-dot').classList.remove('online'));
-      client.on('message', (topic, msgBuf) => {
-        try {
-          const payload = JSON.parse(msgBuf.toString());
-          const roomId = topicMap[topic];
-          if (!roomId || payload.senderId === profile.anonId) return;
+      BROKERS.forEach(url => {
+        const cl = mqtt.connect(url, { clientId: 'sova-mob-' + Math.random().toString(16).slice(2, 8), clean: true, reconnectPeriod: 3000 });
+        clients.push(cl);
+        cl.on('connect', async () => {
+          document.getElementById('net-dot').classList.add('online');
+          await subRoom('GLOBAL-LOBBY'); await subRoom(profile.anonId);
+          for (const c of profile.chats) await subRoom(c.id);
+          pingPresence();
+        });
+        cl.on('message', async (topic, msgBuf) => {
+          const roomId = topicMap[topic]; if (!roomId) return;
+          const payload = await decryptRoom(roomId, msgBuf.toString());
+          if (!payload || payload.senderId === profile.anonId || (payload._pktId && seenPkts.has(payload._pktId))) return;
+          if (payload._pktId) seenPkts.add(payload._pktId);
           if (payload.type === 'chat-msg') {
-            const targetId = (roomId === profile.anonId) ? payload.senderId : roomId;
+            const targetId = (roomId === profile.anonId) ? payload.senderId.toUpperCase() : roomId;
             let chat = profile.chats.find(c => c.id === targetId);
-            if (!chat) {
-              chat = { id: targetId, type: payload.chatType || 'dm', name: payload.chatName || payload.senderName || targetId.slice(-6), messages: [] };
-              profile.chats.unshift(chat);
-              subRoom(targetId);
-            }
+            if (!chat) { chat = { id: targetId, type: payload.chatType || 'dm', name: payload.chatName || payload.senderName || targetId.slice(-6), messages: [] }; profile.chats.unshift(chat); subRoom(targetId); }
             if (!chat.messages.some(m => m.id === payload.msgId)) {
               chat.messages.push({ id: payload.msgId, sender: payload.senderName || 'Участник', text: payload.text || 'Медиафайл', time: payload.time || '', mine: false });
-              saveProfile(); renderList();
-              if (activeChatId === targetId) renderMsgs();
+              saveProfile(); renderList(); if (activeChatId === targetId) renderMsgs();
             }
           }
-        } catch (e) {}
+        });
       });
+      setInterval(pingPresence, 15000);
     }
     function renderList() {
-      const box = document.getElementById('chat-list');
-      box.innerHTML = '';
+      const box = document.getElementById('chat-list'); box.innerHTML = '';
       profile.chats.forEach(c => {
-        const last = c.messages[c.messages.length - 1];
-        const row = document.createElement('div');
+        const last = c.messages[c.messages.length - 1], row = document.createElement('div');
         row.className = 'chat-row';
         row.innerHTML = `<div class="avatar">${(c.name || 'S')[0].toUpperCase()}</div><div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:15px;">${c.name}</div><div style="font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${last ? last.text : 'Нет сообщений'}</div></div><div style="font-size:11px;color:var(--muted);">${last ? last.time : ''}</div>`;
-        row.onclick = () => openChat(c.id);
-        box.appendChild(row);
+        row.onclick = () => openChat(c.id); box.appendChild(row);
       });
     }
     function openChat(id) {
-      activeChatId = id;
-      const chat = profile.chats.find(c => c.id === id);
-      if (!chat) return;
-      document.getElementById('active-name').textContent = chat.name;
-      document.getElementById('active-sub').textContent = id;
-      const isRestricted = (id === 'SOVA-NEST-OFFICIAL' || id === 'global-lobby' || chat.type === 'channel') && profile.anonId !== CREATOR_ID;
+      activeChatId = id; const chat = profile.chats.find(c => c.id === id); if (!chat) return;
+      document.getElementById('active-name').textContent = chat.name; document.getElementById('active-sub').textContent = id;
+      const isRestricted = (id === 'SOVA-NEST-OFFICIAL' || id === 'GLOBAL-LOBBY' || chat.type === 'channel') && profile.anonId !== CREATOR_ID;
       document.getElementById('composer-bar').style.display = isRestricted ? 'none' : 'flex';
       document.getElementById('readonly-bar').style.display = isRestricted ? 'block' : 'none';
-      showScreen('scr-chat');
-      renderMsgs();
+      showScreen('scr-chat'); renderMsgs();
     }
     function renderMsgs() {
-      const chat = profile.chats.find(c => c.id === activeChatId);
-      const box = document.getElementById('msgs-box');
-      box.innerHTML = '';
-      if (!chat) return;
+      const chat = profile.chats.find(c => c.id === activeChatId), box = document.getElementById('msgs-box'); box.innerHTML = ''; if (!chat) return;
       chat.messages.forEach(m => {
-        const div = document.createElement('div');
-        div.className = 'bubble' + (m.mine ? ' mine' : '');
+        const div = document.createElement('div'); div.className = 'bubble' + (m.mine ? ' mine' : '');
         div.innerHTML = `${!m.mine ? `<div style="font-size:11px;font-weight:700;color:#a29bfe;margin-bottom:2px;">${m.sender}</div>` : ''}<div>${m.text.replace(/</g, '&lt;')}</div><div class="bubble-meta">${m.time}</div>`;
         box.appendChild(div);
       });
       box.scrollTop = box.scrollHeight;
     }
     async function sendMsg() {
-      const inp = document.getElementById('msg-inp');
-      const text = inp.value.trim();
-      if (!text || !activeChatId) return;
-      const chat = profile.chats.find(c => c.id === activeChatId);
-      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const inp = document.getElementById('msg-inp'), text = inp.value.trim(); if (!text || !activeChatId) return;
+      const chat = profile.chats.find(c => c.id === activeChatId), time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const msgId = 'mob-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
       chat.messages.push({ id: msgId, sender: profile.name, text, time, mine: true });
       saveProfile(); renderMsgs(); renderList(); inp.value = '';
       await pubRoom(activeChatId, { type: 'chat-msg', msgId, chatType: chat.type, chatName: chat.name, senderId: profile.anonId, senderName: profile.name, text, time });
     }
-    function bootApp() {
-      document.getElementById('my-id-lbl').textContent = profile.anonId;
-      showScreen('scr-list'); renderList(); connectMqtt();
-    }
+    function bootApp() { document.getElementById('my-id-lbl').textContent = profile.anonId; showScreen('scr-list'); renderList(); connectMqtt(); }
     document.getElementById('btn-login').onclick = () => {
       const name = document.getElementById('auth-name').value.trim() || 'Мобильный агент';
       let anonId = document.getElementById('auth-id').value.trim().toUpperCase();
-      if (!anonId) anonId = 'SOVA-' + Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-      profile = {
-        name, anonId,
-        chats: [
-          { id: 'SOVA-NEST-OFFICIAL', type: 'channel', name: 'Гнездо Совы', messages: [{ id: 'w1', sender: 'Гнездо Совы', text: 'Официальный канал новостей SOVA подключён.', time: 'SOVA', mine: false }] },
-          { id: 'global-lobby', type: 'channel', name: 'Система SOVA', messages: [] }
-        ]
-      };
+      if (!anonId) anonId = 'SOVA-' + toHex(crypto.getRandomValues(new Uint8Array(12))).toUpperCase();
+      profile = { name, anonId, chats: [{ id: 'SOVA-NEST-OFFICIAL', type: 'channel', name: 'Гнездо Совы', messages: [] }, { id: 'GLOBAL-LOBBY', type: 'channel', name: 'Система SOVA', messages: [] }] };
       saveProfile(); bootApp();
     };
     document.getElementById('btn-copy-id').onclick = () => { navigator.clipboard.writeText(profile.anonId); alert('Ваш ID скопирован: ' + profile.anonId); };
     document.getElementById('btn-add-chat').onclick = async () => {
-      const raw = prompt('Введите SOVA-ID собеседника или код канала/группы:');
-      if (!raw) return;
+      const raw = prompt('Введите SOVA-ID собеседника или код канала/группы:'); if (!raw) return;
       const id = raw.replace(/^sova:\/\//i, '').trim().toUpperCase();
       if (!profile.chats.some(c => c.id === id)) {
         const isChan = id.startsWith('SOVA-CH-');
