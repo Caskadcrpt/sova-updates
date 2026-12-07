@@ -18,12 +18,12 @@
 ---
 
 ### Установка
-1. Перейдите на [страницу загрузки]([https://github.io](https://caskadcrpt.github.io/sova-updates/) или скачайте **`SOVA-Setup-Installer.exe`** из раздела [Releases](https://github.com/Caskadcrpt/sova-updates/releases).
+1. Перейдите на [страницу загрузки](https://caskadcrpt.github.io/sova-updates/) или скачайте **`SOVA-Setup-Installer.exe`** из раздела [Releases](https://github.com/Caskadcrpt/sova-updates/releases).
 2. Запустите установщик (если Windows SmartScreen покажет предупреждение о новом издателе, нажмите *«Подробнее» → «Выполнить в любом случае»*).
 3. Выберите папку или оставьте путь по умолчанию и нажмите **«Установить SOVA»**. Последующие обновления загружаются и устанавливаются автоматически внутри приложения.
 
 ---
 
 ### Безопасность и проверка VirusTotal
-* **Результат проверки:** [60 из 61 антивирусов подтвердили безопасность файла (VirusTotal)](https://www.virustotal.com/gui/file/f62b44fcb00219c82b092319c64064c2689d021010789acf40b74eface7e6a3a).
+* **Результат проверки:** 60 из 61 антивирусов подтвердили безопасность файла [VirusTotal](https://www.virustotal.com/gui/file/f62b44fcb00219c82b092319c64064c2689d021010789acf40b74eface7e6a3a).
 * Единственное предупреждение (`Riskware.Win64.WinDivert` от VBA32) относится к официальному сетевому драйверу **WinDivert**, который используется встроенным модулем обхода DPI и не является вредоносным ПО.
