@@ -3,7 +3,7 @@
 **SOVA** — автономный десктопный мессенджер без привязки к номеру телефона, облачным серверам и телеметрии. Сообщения, звонки, совместный кинозал и передача файлов работают напрямую между участниками по защищённым P2P-каналам.
 
 * **Официальный сайт и быстрая загрузка:** [caskadcrpt.github.io/sova-updates](https://github.io)
-* **Последний релиз:** [Скачать SOVA-Setup-Installer.exe](https://github.com)
+* **Последний релиз:** [Скачать SOVA-Setup-Installer.exe](https://github.com/Caskadcrpt/sova-updates/releases/download/v1.0.3/SOVA-Setup-Installer.exe)
 
 ---
 
@@ -25,5 +25,5 @@
 ---
 
 ### Безопасность и проверка VirusTotal
-* **Результат проверки:** [60 из 61 антивирусов подтвердили безопасность файла (VirusTotal)]([https://virustotal.com](https://www.virustotal.com/gui/file/f62b44fcb00219c82b092319c64064c2689d021010789acf40b74eface7e6a3a)).
+* **Результат проверки:** [60 из 61 антивирусов подтвердили безопасность файла (VirusTotal)](https://www.virustotal.com/gui/file/f62b44fcb00219c82b092319c64064c2689d021010789acf40b74eface7e6a3a).
 * Единственное предупреждение (`Riskware.Win64.WinDivert` от VBA32) относится к официальному сетевому драйверу **WinDivert**, который используется встроенным модулем обхода DPI и не является вредоносным ПО.
