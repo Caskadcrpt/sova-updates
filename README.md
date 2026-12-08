@@ -3,7 +3,7 @@
 **SOVA** — автономный десктопный мессенджер без привязки к номеру телефона, облачным серверам и телеметрии. Сообщения, звонки, совместный кинозал и передача файлов работают напрямую между участниками по защищённым P2P-каналам.
 
 * **Официальный сайт и быстрая загрузка:** [caskadcrpt.github.io/sova-updates](https://caskadcrpt.github.io/sova-updates/)
-* **Последний релиз:** [Скачать SOVA-Setup-Installer.exe](https://github.com/Caskadcrpt/sova-updates/releases/download/v1.0.3/SOVA-Setup-Installer.exe)
+* **Последний релиз:** [Скачать SOVA-Setup-Installer.exe](https://github.com/Caskadcrpt/sova-updates/releases/download/v1.0.4/SOVA-Setup-Installer.exe)
 
 ---
 
