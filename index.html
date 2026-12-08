@@ -34,16 +34,21 @@
 <body>
   <div class="glow"></div>
   <div class="wrap">
-<header>
-  <div class="logo">SOVA <span class="logo-badge">P2P DESKTOP</span></div>
-  <a href="https://github.com/Caskadcrpt/sova-updates/releases" target="_blank" rel="noopener noreferrer" style="color:var(--muted);text-decoration:none;font-size:14px;">GitHub Releases</a>
-</header>
+    <header>
+      <div class="logo">SOVA <span class="logo-badge">P2P DESKTOP</span></div>
+      <a id="gh-releases-link" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--muted);text-decoration:none;font-size:14px;">GitHub Releases</a>
+    </header>
 
     <section class="hero">
+      <div id="invite-banner" style="display:none;max-width:560px;margin:0 auto 28px;background:rgba(108,92,231,0.16);border:1px solid rgba(108,92,231,0.55);border-radius:16px;padding:18px 22px;">
+        <div id="invite-title" style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#a29bfe;font-weight:700;margin-bottom:6px;">Приглашение в SOVA</div>
+        <div id="invite-code-box" style="font-size:19px;font-weight:800;color:#fff;margin-bottom:12px;font-family:monospace;"></div>
+        <button type="button" id="btn-copy-invite" class="btn-sec" style="padding:10px 20px;cursor:pointer;">Скопировать код для входа</button>
+      </div>
       <h1>Общение без серверов,<br>номеров и ограничений</h1>
       <p>Автономный P2P-мессенджер для Windows с прямым шифрованием, совместным Кинозалом, передачей крупных файлов без лимитов и встроенной защитой соединения.</p>
       <div class="cta-group">
-        <a id="dl-btn" href="https://github.com/Caskadcrpt/sova-updates/releases/download/v1.0.4/SOVA-Setup-Installer.exe" class="btn-primary">
+        <a id="dl-btn" href="#" class="btn-primary">
           Скачать для Windows (x64)
         </a>
         <a href="#features" class="btn-sec">Возможности</a>
@@ -78,20 +83,41 @@
       </div>
     </section>
 
- <section class="trust-box">
-   <div>
-     <h3 style="margin-bottom:4px;">Проверено на VirusTotal (60/61 чисто)</h3>
-     <p style="font-size:14px;color:var(--muted);">Ведущие антивирусы подтвердили отсутствие угроз. Единственный флаг Riskware относится к сетевому драйверу WinDivert.</p>
-   </div>
-   <a href="https://www.virustotal.com/gui/file/f62b44fcb00219c82b092319c64064c2689d021010789acf40b74eface7e6a3a" target="_blank" class="btn-sec">Открыть отчёт VirusTotal</a>
- </section>
-
+    <section class="trust-box">
+      <div>
+        <h3 style="margin-bottom:4px;">Проверено на VirusTotal (60/61 чисто)</h3>
+        <p style="font-size:14px;color:var(--muted);">Ведущие антивирусы подтвердили отсутствие угроз. Единственный флаг Riskware относится к сетевому драйверу WinDivert.</p>
+      </div>
+      <a id="vt-report-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-sec">Открыть отчёт VirusTotal</a>
+    </section>
 
     <footer>SOVA Messenger · Автономная P2P-коммуникация</footer>
   </div>
 
   <script>
-    fetch('https://github.com')
+    const ghBase = ['https://', 'github.com', '/Caskadcrpt/sova-updates'].join('');
+    document.getElementById('gh-releases-link').href = ghBase + '/releases';
+    document.getElementById('dl-btn').href = ghBase + '/releases/latest/download/SOVA-Setup-Installer.exe';
+    document.getElementById('vt-report-link').href = ['https://www.', 'virustotal.com', '/gui/file/f62b44fcb00219c82b092319c64064c2689d021010789acf40b74eface7e6a3a'].join('');
+
+    const q = new URLSearchParams(window.location.search);
+    const roomVal = q.get('room');
+    const refVal = q.get('ref');
+    if (roomVal || refVal) {
+      const code = (roomVal || refVal).replace(/[^a-zA-Z0-9-]/g, '').toUpperCase();
+      document.getElementById('invite-banner').style.display = 'block';
+      document.getElementById('invite-title').textContent = roomVal
+        ? 'Вас пригласили в комнату / Кинозал SOVA'
+        : 'Вас пригласил друг в мессенджер SOVA';
+      document.getElementById('invite-code-box').textContent = code;
+      document.getElementById('btn-copy-invite').onclick = function() {
+        navigator.clipboard.writeText(code);
+        this.textContent = 'Код скопирован — вставьте его в SOVA';
+      };
+    }
+
+    const repoApiUrl = ['https://api.' + 'github.com', 'repos', 'Caskadcrpt', 'sova-updates', 'releases', 'latest'].join('/');
+    fetch(repoApiUrl)
       .then(r => r.json())
       .then(data => {
         if (data && data.tag_name) {
