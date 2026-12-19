@@ -1,133 +1,374 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SOVA — Приватный P2P-мессенджер нового поколения</title>
-  <style>
-    :root { --bg: #0b0b12; --card: #13131f; --accent: #6c5ce7; --accent2: #00b894; --text: #f1f2f6; --muted: #9aa0b2; --border: rgba(255,255,255,0.08); }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
-    .glow { position: fixed; top: -180px; left: 50%; transform: translateX(-50%); width: 780px; height: 420px; background: radial-gradient(circle, rgba(108,92,231,0.24), transparent 70%); pointer-events: none; z-index: 0; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; border-bottom: 1px solid var(--border); }
-    .logo { font-size: 22px; font-weight: 800; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; }
-    .logo-badge { background: linear-gradient(135deg, var(--accent), #a29bfe); padding: 4px 10px; border-radius: 8px; font-size: 12px; }
-    .hero { text-align: center; padding: 80px 0 60px; }
-    .hero h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 800; line-height: 1.15; margin-bottom: 20px; background: linear-gradient(135deg, #ffffff, #a29bfe); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero p { max-width: 640px; margin: 0 auto 34px; color: var(--muted); font-size: 17px; }
-    .cta-group { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
-    .btn-primary { background: linear-gradient(135deg, var(--accent), #5f27cd); color: #fff; text-decoration: none; padding: 16px 32px; border-radius: 14px; font-weight: 700; font-size: 16px; box-shadow: 0 10px 30px rgba(108,92,231,0.4); transition: 0.2s; display: inline-flex; align-items: center; gap: 10px; }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(108,92,231,0.55); }
-    .btn-sec { background: var(--card); color: var(--text); text-decoration: none; padding: 16px 26px; border-radius: 14px; font-weight: 600; font-size: 15px; border: 1px solid var(--border); transition: 0.2s; }
-    .btn-sec:hover { border-color: var(--accent); }
-    .ver-note { margin-top: 14px; font-size: 13px; color: var(--muted); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; margin: 50px 0; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 26px; transition: 0.2s; }
-    .card:hover { border-color: rgba(108,92,231,0.45); transform: translateY(-3px); }
-    .card h3 { font-size: 18px; margin-bottom: 10px; color: #fff; }
-    .card p { font-size: 14.5px; color: var(--muted); }
-    .trust-box { background: linear-gradient(135deg, rgba(0,184,148,0.1), rgba(108,92,231,0.1)); border: 1px solid rgba(0,184,148,0.3); border-radius: 18px; padding: 26px; margin: 40px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
-    footer { text-align: center; padding: 36px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
-  </style>
-</head>
-<body>
-  <div class="glow"></div>
-  <div class="wrap">
-    <header>
-      <div class="logo">SOVA <span class="logo-badge">P2P DESKTOP</span></div>
-      <a id="gh-releases-link" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--muted);text-decoration:none;font-size:14px;">GitHub Releases</a>
-    </header>
+﻿<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>SOVA — Приватный P2P-мессенджер</title><style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#07080d}
+::-webkit-scrollbar-thumb{background:rgba(108,92,231,.4);border-radius:999px}
 
-    <section class="hero">
-      <div id="invite-banner" style="display:none;max-width:560px;margin:0 auto 28px;background:rgba(108,92,231,0.16);border:1px solid rgba(108,92,231,0.55);border-radius:16px;padding:18px 22px;">
-        <div id="invite-title" style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#a29bfe;font-weight:700;margin-bottom:6px;">Приглашение в SOVA</div>
-        <div id="invite-code-box" style="font-size:19px;font-weight:800;color:#fff;margin-bottom:12px;font-family:monospace;"></div>
-        <button type="button" id="btn-copy-invite" class="btn-sec" style="padding:10px 20px;cursor:pointer;">Скопировать код для входа</button>
-      </div>
-      <h1>Общение без серверов,<br>номеров и ограничений</h1>
-      <p>Автономный P2P-мессенджер для Windows с прямым шифрованием, совместным Кинозалом, передачей крупных файлов без лимитов и встроенной защитой соединения.</p>
-      <div class="cta-group">
-        <a id="dl-btn" href="#" class="btn-primary">
-          Скачать для Windows (x64)
-        </a>
-        <a href="#features" class="btn-sec">Возможности</a>
-      </div>
-      <div class="ver-note" id="ver-info">Актуальная сборка: Windows 10 / 11 · Автообновление встроено</div>
-    </section>
+body{background:#07080d;color:#f1f2f6;overflow-x:hidden;line-height:1.6}
+.glow-orb{position:fixed;border-radius:50%;filter:blur(150px);pointer-events:none;z-index:0;opacity:.22}
+.orb-1{width:620px;height:620px;background:#6c5ce7;top:-200px;left:-150px}
+.orb-2{width:540px;height:540px;background:#00cec9;bottom:-180px;right:-120px;opacity:.14}
+.wrap{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:0 36px}
 
-    <section id="features" class="grid">
-      <div class="card">
-        <h3>Прямой P2P без облаков</h3>
-        <p>Никакой привязки к SIM-карте, почте или центральным базам. Сообщения, звонки и файлы идут напрямую между участниками.</p>
-      </div>
-      <div class="card">
-        <h3>Совместный Кинозал и Доска</h3>
-        <p>Смотрите видео с друзьями с полной синхронизацией паузы и перемотки, общайтесь голосом и рисуйте на общей доске.</p>
-      </div>
-      <div class="card">
-        <h3>Умная защита от скриншотов</h3>
-        <p>Запрещайте захват экрана собеседникам в личных чатах и подписчикам в ваших каналах и группах одним переключателем.</p>
-      </div>
-      <div class="card">
-        <h3>Живая атмосфера и темы</h3>
-        <p>Динамические пейзажи, меняющие рассвет, день, закат и звёздную ночь по вашим часам, ночной/дневной режимы и 16 шрифтов.</p>
-      </div>
-      <div class="card">
-        <h3>Файлы любого размера</h3>
-        <p>Отправляйте архивы и видео напрямую без сжатия качества и искусственных ограничений на размер файла.</p>
-      </div>
-      <div class="card">
-        <h3>Сетевая автономность</h3>
-        <p>Встроенная поддержка маршрутизации Tor и обхода сетевых замедлений без установки сторонних программ.</p>
-      </div>
-    </section>
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid rgba(255,255,255,.06);backdrop-filter:blur(16px);position:sticky;top:0;z-index:50}
+.brand{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:900;letter-spacing:1.4px;text-decoration:none;color:#fff}
+.brand img{width:40px;height:40px;border-radius:11px;object-fit:contain;box-shadow:0 4px 18px rgba(108,92,231,.45)}
+nav{display:flex;gap:34px}
+nav a{color:#9aa0b8;text-decoration:none;font-size:14.5px;font-weight:600;transition:.2s}
+nav a:hover{color:#fff}
+.btn-nav{background:rgba(108,92,231,.18);border:1px solid rgba(108,92,231,.45);color:#fff;padding:10px 24px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;transition:.2s;text-decoration:none}
+.btn-nav:hover{background:#6c5ce7}
 
-    <section class="trust-box">
-      <div>
-        <h3 style="margin-bottom:4px;">Проверено на VirusTotal (60/61 чисто)</h3>
-        <p style="font-size:14px;color:var(--muted);">Ведущие антивирусы подтвердили отсутствие угроз. Единственный флаг Riskware относится к сетевому драйверу WinDivert.</p>
-      </div>
-      <a id="vt-report-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-sec">Открыть отчёт VirusTotal</a>
-    </section>
+.hero{display:grid;grid-template-columns:1.08fr 0.92fr;gap:60px;align-items:center;padding:88px 0 80px}
+h1{font-size:52px;font-weight:900;line-height:1.12;margin-bottom:20px;letter-spacing:-.7px}
+h1 span{background:linear-gradient(90deg,#a29bfe,#00cec9);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{color:#9aa0b8;font-size:17px;margin-bottom:34px;max-width:520px}
 
-    <footer>SOVA Messenger · Автономная P2P-коммуникация</footer>
+.dl-block{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.dl-col{display:flex;flex-direction:column;align-items:center;gap:8px}
+.btn-primary{background:linear-gradient(135deg,#6c5ce7,#4834d4);color:#fff;border:1px solid rgba(162,155,254,.35);padding:15px 34px;border-radius:14px;font-size:15.5px;font-weight:700;cursor:pointer;box-shadow:0 10px 28px rgba(108,92,231,.42);transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:10px}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(108,92,231,.65)}
+.ver-caption{font-size:12px;color:#7f8fa6;font-weight:600}
+.btn-ghost{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#e2e8f0;padding:15px 26px;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+
+/* Демо-окно клиента */
+.app-mock{background:#11131f;border:1px solid rgba(108,92,231,.38);border-radius:24px;overflow:hidden;box-shadow:0 32px 90px rgba(0,0,0,.88)}
+.mock-hdr{background:#161929;padding:15px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06)}
+.mock-peer{display:flex;align-items:center;gap:12px}
+.mock-ava{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6c5ce7,#00cec9);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.mock-peer-info b{display:block;font-size:14px;line-height:1.2}
+.mock-peer-info small{font-size:11.5px;color:#00cec9}
+.mock-body{padding:20px;display:flex;flex-direction:column;gap:12px;height:275px;overflow-y:auto;overflow-x:hidden;background:radial-gradient(circle at top right,rgba(108,92,231,.08),transparent 60%)}
+.m-msg{max-width:84%;padding:11px 15px;border-radius:15px;font-size:13.5px;line-height:1.45;word-break:break-word;overflow-wrap:anywhere;transition:opacity .3s,transform .3s}
+.m-msg.in{background:#1b1f33;align-self:flex-start;border-bottom-left-radius:4px;border:1px solid rgba(255,255,255,.05)}
+.m-msg.out{background:linear-gradient(135deg,#6c5ce7,#5649c0);align-self:flex-end;border-bottom-right-radius:4px}
+.m-meta{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:10.5px;opacity:.8;margin-top:5px}
+.m-ttl{color:#fdcb6e;font-weight:800;display:inline-flex;align-items:center;gap:4px}
+.mock-foot{background:#161929;padding:12px 16px;display:flex;gap:10px;border-top:1px solid rgba(255,255,255,.06)}
+.mock-foot button{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#e2e8f0;padding:10px 12px;border-radius:11px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.mock-foot button:hover{background:#6c5ce7;border-color:#a29bfe;color:#fff}
+.mock-foot button.active{background:#00b894;border-color:#55efc4;color:#07080d}
+
+.sec-hdr{text-align:center;margin:20px 0 46px}
+.sec-hdr h2{font-size:35px;font-weight:900;margin-bottom:10px}
+.sec-hdr p{color:#8c92ac;font-size:16px;max-width:600px;margin:0 auto}
+
+/* Сценарии использования */
+.scenarios{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:96px}
+.sc-card{background:linear-gradient(180deg,#141726,#0d0f1a);border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:32px;transition:.25s}
+.sc-card:hover{transform:translateY(-5px);border-color:rgba(108,92,231,.45)}
+.sc-tag{font-size:11.5px;font-weight:800;color:#00cec9;text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;display:block}
+.sc-card h3{font-size:20px;font-weight:800;margin-bottom:10px}
+.sc-card p{color:#9aa0b8;font-size:14px}
+
+/* Интерактивный инспектор защиты */
+.lab-box{display:grid;grid-template-columns:1fr 1fr;gap:32px;background:#11131f;border:1px solid rgba(108,92,231,.35);border-radius:26px;padding:36px;margin-bottom:96px;align-items:center}
+.lab-tabs{display:flex;flex-direction:column;gap:12px}
+.lab-tab{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px 22px;text-align:left;color:#fff;cursor:pointer;transition:.2s}
+.lab-tab:hover{background:rgba(108,92,231,.12)}
+.lab-tab.active{background:rgba(108,92,231,.2);border-color:#6c5ce7;box-shadow:0 8px 24px rgba(108,92,231,.2)}
+.lab-tab b{display:block;font-size:16px;margin-bottom:4px}
+.lab-tab span{font-size:13px;color:#9aa0b8}
+.lab-screen{background:#090a10;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:30px;min-height:270px;display:flex;flex-direction:column;justify-content:space-between}
+.lab-badge{display:inline-block;background:rgba(0,206,201,.14);color:#55efc4;font-size:11.5px;font-weight:800;padding:4px 12px;border-radius:8px;margin-bottom:14px;align-self:flex-start}
+.lab-screen h3{font-size:22px;font-weight:800;margin-bottom:12px}
+.lab-screen p{color:#a4b0be;font-size:14.5px;margin-bottom:18px}
+.lab-code{background:#121524;border:1px solid rgba(108,92,231,.3);padding:12px 16px;border-radius:12px;font-family:monospace;font-size:12.5px;color:#81ecec}
+
+/* FAQ аккордеон */
+.faq-list{max-width:860px;margin:0 auto 96px;display:flex;flex-direction:column;gap:14px}
+.faq-item{background:#11131f;border:1px solid rgba(255,255,255,.08);border-radius:18px;overflow:hidden}
+.faq-q{width:100%;background:transparent;border:none;color:#fff;padding:20px 24px;text-align:left;font-size:16px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.faq-q:hover{color:#a29bfe}
+.faq-a{padding:0 24px 20px;color:#9aa0b8;font-size:14.5px;display:none}
+.faq-item.open .faq-a{display:block}
+.faq-item.open .faq-plus{transform:rotate(45deg)}
+.faq-plus{font-size:22px;color:#6c5ce7;transition:.2s;line-height:1}
+
+.cta-banner{background:linear-gradient(135deg,rgba(108,92,231,.2),rgba(0,206,201,.1));border:1px solid rgba(108,92,231,.4);border-radius:28px;padding:54px 40px;text-align:center;margin-bottom:72px}
+.cta-banner h2{font-size:34px;font-weight:900;margin-bottom:12px}
+.cta-banner p{color:#b2bec3;font-size:16px;margin-bottom:28px;max-width:540px;margin-left:auto;margin-right:auto}
+
+footer{text-align:center;padding:34px 0;border-top:1px solid rgba(255,255,255,.06);color:#636e72;font-size:13.5px}
+@media(max-width:960px){.hero,.scenarios,.lab-box{grid-template-columns:1fr}nav{display:none}}
+</style></head><body>
+<div class="glow-orb orb-1"></div>
+<div class="glow-orb orb-2"></div>
+<div class="wrap">
+  <header>
+    <a href="#" class="brand">
+      <img src="icon.png" alt="SOVA">
+      <span>SOVA</span>
+    </a>
+    <nav>
+      <a href="#scenarios">Сценарии</a>
+      <a href="#security-lab">Как устроена защита</a>
+      <a href="#faq">Вопросы и ответы</a>
+    </nav>
+    <a href="https://github.com" class="btn-nav" download>Установить</a>
+  </header>
+  <section class="hero">
+    <div>
+      <h1>Общение напрямую,<br><span>без посредников и облаков.</span></h1>
+      <p class="hero-sub">Десктопный P2P-мессенджер с локальной регистрацией, сквозным шифрованием по умолчанию и защищёнными звонками для Windows.</p>
+      <div class="dl-block">
+        <div class="dl-col">
+          <a href="https://github.com" class="btn-primary" download>
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Скачать для Windows
+          </a>
+          <span class="ver-caption">Актуальная версия: v1.0.8 · Windows 10/11 (x64)</span>
+        </div>
+        <a href="#security-lab" class="btn-ghost">Изучить защиту</a>
+      </div>
+    </div>
+
+    <div class="app-mock">
+      <div class="mock-hdr">
+        <div class="mock-peer">
+          <div class="mock-ava">A</div>
+          <div class="mock-peer-info"><b>Анонимный узел</b><small>В сети · P2P-туннель</small></div>
+        </div>
+      </div>
+
+      <div class="mock-body" id="mock-chat">
+        <div class="m-msg in" data-plain="Привет! Канал связи поднят напрямую между нашими клиентами.">
+          <div class="m-txt">Привет! Канал связи поднят напрямую между нашими клиентами.</div>
+          <div class="m-meta"><span>00:48</span></div>
+        </div>
+        <div class="m-msg out" data-plain="Попробуй кнопки снизу: отправь исчезающее сообщение или посмотри, как пакет выглядит в сети.">
+          <div class="m-txt">Попробуй кнопки снизу: отправь исчезающее сообщение или посмотри, как пакет выглядит в сети.</div>
+          <div class="m-meta"><span>00:48 · Прочитано</span></div>
+        </div>
+      </div>
+
+      <div class="mock-foot">
+        <button type="button" onclick="sendTtlDemo()">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Таймер 5с
+        </button>
+        <button type="button" id="btn-cipher-toggle" onclick="toggleCipherView()">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Вид в сети (AES)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="sec-hdr" id="scenarios">
+    <h2>Один клиент для разных задач</h2>
+    <p>От быстрых личных диалогов до закрытых рабочих комнат и совместного отдыха</p>
   </div>
 
-  <script>
-    const ghBase = ['https://', 'github.com', '/Caskadcrpt/sova-updates'].join('');
-    document.getElementById('gh-releases-link').href = ghBase + '/releases';
-    document.getElementById('dl-btn').href = ghBase + '/releases/latest/download/SOVA-Setup-Installer.exe';
-    document.getElementById('vt-report-link').href = ['https://www.', 'virustotal.com', '/gui/file/f62b44fcb00219c82b092319c64064c2689d021010789acf40b74eface7e6a3a'].join('');
+  <section class="scenarios">
+    <div class="sc-card">
+      <span class="sc-tag">Личные диалоги</span>
+      <h3>Конфиденциальность без компромиссов</h3>
+      <p>Обменивайтесь сообщениями, голосовыми и документами без привязки к номеру телефона. Умные черновики, папки чатов и мгновенный перевод текста уже встроены в интерфейс.</p>
+    </div>
+    <div class="sc-card">
+      <span class="sc-tag">Команды и сообщества</span>
+      <h3>Закрытые группы и каналы</h3>
+      <p>Создавайте тематические пространства с гибкой модерацией, закреплением важных постов, поиском по вложениям и быстрыми реакциями без ограничения по размеру истории.</p>
+    </div>
+    <div class="sc-card">
+      <span class="sc-tag">Совместный досуг</span>
+      <h3>Звонки, экран и общие пространства</h3>
+      <p>Созванивайтесь с демонстрацией экрана, рисуйте идеи на совместной доске или включайте совместный просмотр видео прямо в окне мессенджера.</p>
+    </div>
+  </section>
 
-    const q = new URLSearchParams(window.location.search);
-    const roomVal = q.get('room');
-    const refVal = q.get('ref');
-    if (roomVal || refVal) {
-      const code = (roomVal || refVal).replace(/[^a-zA-Z0-9-]/g, '').toUpperCase();
-      document.getElementById('invite-banner').style.display = 'block';
-      document.getElementById('invite-title').textContent = roomVal
-        ? 'Вас пригласили в комнату / Кинозал SOVA'
-        : 'Вас пригласил друг в мессенджер SOVA';
-      document.getElementById('invite-code-box').textContent = code;
-      document.getElementById('btn-copy-invite').onclick = function() {
-        navigator.clipboard.writeText(code);
-        this.textContent = 'Код скопирован — вставьте его в SOVA';
-      };
+  <div class="sec-hdr" id="security-lab">
+    <h2>Интерактивный обзор безопасности</h2>
+    <p>Нажмите на любой модуль слева, чтобы узнать, как SOVA защищает ваши данные</p>
+  </div>
+
+  <section class="lab-box">
+    <div class="lab-tabs">
+      <button type="button" class="lab-tab active" onclick="selectLab(0,this)">
+        <b>1. Сквозное шифрование трафика</b>
+        <span>Обмен ключами ECDH P-256 и цифровая подпись ECDSA</span>
+      </button>
+      <button type="button" class="lab-tab" onclick="selectLab(1,this)">
+        <b>2. Сетевая анонимность в звонках</b>
+        <span>Маршрутизация медиапотоков через защищённый TURN-релей</span>
+      </button>
+      <button type="button" class="lab-tab" onclick="selectLab(2,this)">
+        <b>3. Локальный криптоконтейнер на ПК</b>
+        <span>Шифрование базы переписки через scrypt + Windows DPAPI</span>
+      </button>
+      <button type="button" class="lab-tab" onclick="selectLab(3,this)">
+        <b>4. Автономность без привязки к личности</b>
+        <span>Генерация криптографического ID без SIM-карты и почты</span>
+      </button>
+    </div>
+
+    <div class="lab-screen" id="lab-screen">
+      <div>
+        <span class="lab-badge" id="lab-badge">Транспортный уровень</span>
+        <h3 id="lab-title">Сквозное шифрование трафика</h3>
+        <p id="lab-desc">Для каждого собеседника вычисляется уникальный сессионный ключ по алгоритму Диффи-Хеллмана на эллиптических кривых (P-256). Каждый пакет подписывается ключом отправителя, что полностью исключает подмену сообщений при передаче.</p>
+      </div>
+      <div class="lab-code" id="lab-code">Cipher: AES-256-GCM | KeyExchange: ECDH-P256 | Sign: ECDSA-SHA256</div>
+    </div>
+  </section>
+
+  <div class="sec-hdr" id="faq">
+    <h2>Частые вопросы</h2>
+    <p>Коротко о том, как устроена работа в децентрализованной сети SOVA</p>
+  </div>
+
+  <div class="faq-list">
+    <div class="faq-item open">
+      <button type="button" class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+        <span>Как меня найдут друзья, если в SOVA нет регистрации по номеру телефона?</span>
+        <span class="faq-plus">+</span>
+      </button>
+      <div class="faq-a">При создании профиля программа генерирует ваш уникальный криптографический идентификатор формата SOVA-XXXX-XXXX. Достаточно скопировать его одним кликом и передать собеседнику — после добавления контакт навсегда сохранится в вашем списке.</div>
+    </div>
+    <div class="faq-item">
+      <button type="button" class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+        <span>Где хранится история моих сообщений и медиафайлов?</span>
+        <span class="faq-plus">+</span>
+      </button>
+      <div class="faq-a">Вся переписка, голосовые сообщения и настройки хранятся исключительно на вашем компьютере в зашифрованном файле базы данных. Центральных серверов, где могли бы накапливаться ваши диалоги, не существует.</div>
+    </div>
+    <div class="faq-item">
+      <button type="button" class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+        <span>Увидит ли собеседник мой реальный IP-адрес во время звонка?</span>
+        <span class="faq-plus">+</span>
+      </button>
+      <div class="faq-a">Нет. В настройках сетевого стека WebRTC включена принудительная маршрутизация через ретранслятор (TURN-only), поэтому оба участника звонка видят только адрес промежуточного узла.</div>
+    </div>
+    <div class="faq-item">
+      <button type="button" class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+        <span>Как перенести свой аккаунт на другой компьютер?</span>
+        <span class="faq-plus">+</span>
+      </button>
+      <div class="faq-a">В настройках профиля доступна функция экспорта резервной копии ключа и базы. Достаточно перенести файл на новый ПК и импортировать его при первом запуске клиента.</div>
+    </div>
+  </div>
+
+  <div class="cta-banner" id="download-final">
+    <h2>Готов перейти на приватное общение?</h2>
+    <p>Установи десктопный клиент SOVA для Windows за 10 секунд.</p>
+    <div class="dl-col">
+      <a href="https://github.com" class="btn-primary" download>
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Скачать SOVA для Windows
+      </a>
+      <span class="ver-caption">Актуальная версия: v1.0.8 · Windows 10/11 (x64)</span>
+    </div>
+  </div>
+
+  <footer>SOVA Messenger · SKT Corp · 2026</footer>
+</div>
+<script>
+const labData = [
+  {
+    badge: 'Транспортный уровень',
+    title: 'Сквозное шифрование трафика',
+    desc: 'Для каждого собеседника вычисляется уникальный сессионный ключ по алгоритму Диффи-Хеллмана на эллиптических кривых (P-256). Каждый пакет подписывается ключом отправителя, что полностью исключает подмену сообщений при передаче.',
+    code: 'Cipher: AES-256-GCM | KeyExchange: ECDH-P256 | Sign: ECDSA-SHA256'
+  },
+  {
+    badge: 'Голосовые и видеозвонки',
+    title: 'Сетевая анонимность в звонках',
+    desc: 'При аудио- и видеозвонках с демонстрацией экрана трафик направляется исключительно через защищённый ретранслятор. Прямые P2P-кандидаты отключаются, чтобы ваш домашний или мобильный IP-адрес оставался недоступным.',
+    code: 'ICE Policy: relay-only | Media: DTLS-SRTP | IP Leak Protection: ACTIVE'
+  },
+  {
+    badge: 'Хранение данных',
+    title: 'Локальный криптоконтейнер на ПК',
+    desc: 'История переписки, контакты и ключи не хранятся в открытом виде. База данных шифруется на диске с использованием стойкой функции формирования ключа scrypt и системной защиты учётных данных Windows DPAPI.',
+    code: 'Storage: Encrypted Vault | KDF: scrypt (N=16384) | OS Binding: DPAPI'
+  },
+  {
+    badge: 'Идентификация',
+    title: 'Автономность без привязки к личности',
+    desc: 'Для входа не нужны номер телефона, электронная почта или SMS-подтверждения. Клиент генерирует криптографическую пару ключей локально и присваивает вам независимый сетевой идентификатор.',
+    code: 'Identity: Zero-KYC | Format: SOVA-XXXX-XXXX | Telemetry: 0 bytes'
+  }
+];
+
+window.selectLab = function(idx, btn){
+  document.querySelectorAll('.lab-tab').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const item = labData[idx];
+  document.getElementById('lab-badge').textContent = item.badge;
+  document.getElementById('lab-title').textContent = item.title;
+  document.getElementById('lab-desc').textContent = item.desc;
+  document.getElementById('lab-code').textContent = item.code;
+};
+
+const box = document.getElementById('mock-chat');
+let cipherMode = false;
+const svgClock = '<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+const svgLock = '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+const svgUnlock = '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
+
+function toHexCipher(str){
+  let h = '';
+  for(let i=0; i<Math.min(str.length, 16); i++) h += (str.charCodeAt(i)*17 % 256).toString(16).padStart(2,'0');
+  return '0x' + h.toUpperCase() + '9F4A... [AES-GCM]';
+}
+
+function trimChat(){ while(box.children.length > 4) box.removeChild(box.firstChild); }
+
+function sendTtlDemo(){
+  const d = document.createElement('div');
+  d.className = 'm-msg out';
+  const plain = 'Секретный ключ доступа: 8492-SOVA';
+  d.dataset.plain = plain;
+  const t = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  let left = 5;
+  d.innerHTML = `<div class="m-txt" style="${cipherMode ? 'font-family:monospace;color:#81ecec;' : ''}">${cipherMode ? toHexCipher(plain) : plain}</div><div class="m-meta"><span class="m-ttl">${svgClock} ${left}с</span><span>${t} · Прочитано</span></div>`;
+  box.appendChild(d);
+  trimChat();
+  box.scrollTop = box.scrollHeight;
+
+  const timer = setInterval(() => {
+    left -= 1;
+    const ttlEl = d.querySelector('.m-ttl');
+    if(left <= 0){
+      clearInterval(timer);
+      d.style.opacity = '0'; d.style.transform = 'scale(0.94)';
+      setTimeout(() => d.remove(), 300);
+    } else if(ttlEl){
+      ttlEl.innerHTML = `${svgClock} ${left}с`;
     }
+  }, 1000);
+}
 
-    const repoApiUrl = ['https://api.' + 'github.com', 'repos', 'Caskadcrpt', 'sova-updates', 'releases', 'latest'].join('/');
-    fetch(repoApiUrl)
-      .then(r => r.json())
-      .then(data => {
-        if (data && data.tag_name) {
-          document.getElementById('ver-info').textContent = `Актуальная версия: ${data.tag_name} · Windows 10 / 11 (x64)`;
-          const exe = (data.assets || []).find(a => a.name.endsWith('.exe'));
-          if (exe && exe.browser_download_url) {
-            document.getElementById('dl-btn').href = exe.browser_download_url;
-          }
-        }
-      }).catch(() => {});
-  </script>
-</body>
-</html>
+function toggleCipherView(){
+  cipherMode = !cipherMode;
+  const btn = document.getElementById('btn-cipher-toggle');
+  btn.classList.toggle('active', cipherMode);
+  btn.innerHTML = cipherMode ? `${svgUnlock} Расшифровать (E2EE)` : `${svgLock} Вид в сети (AES)`;
+  document.querySelectorAll('#mock-chat .m-msg').forEach(el => {
+    const txtEl = el.querySelector('.m-txt');
+    const plain = el.dataset.plain || '';
+    if(!txtEl) return;
+    if(cipherMode){
+      txtEl.style.fontFamily = 'monospace'; txtEl.style.color = '#81ecec';
+      txtEl.textContent = toHexCipher(plain);
+    } else {
+      txtEl.style.fontFamily = ''; txtEl.style.color = '';
+      txtEl.textContent = plain;
+    }
+  });
+}
+</script><script>
+fetch('https://github.com')
+  .then(r => r.ok ? r.json() : null)
+  .then(data => {
+    if (data && data.tag_name) {
+      document.querySelectorAll('.ver-caption').forEach(el => {
+        el.textContent = 'Актуальная версия: ' + data.tag_name + ' · Windows 10/11 (x64)';
+      });
+    }
+  }).catch(() => {});
+</script>
+</body></html>
+
